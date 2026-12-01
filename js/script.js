@@ -170,40 +170,6 @@ function displayBilling() {
     billingTotal.innerText = total;
 
 }
-
-
-/* =========================================
-   LOGIN
-========================================= */
-
-function loginUser(event) {
-
-    event.preventDefault();
-
-    var email = document.getElementById("email").value;
-
-    localStorage.setItem("user", email);
-    localStorage.setItem("loginStatus", "loggedIn");
-
-    alert("Login successful!");
-
-    window.location.href = "index.html";
-}
-
-/* =========================================
-   GUEST LOGIN
-========================================= */
-
-function guestLogin() {
-
-    localStorage.setItem("user", "Guest");
-    localStorage.setItem("loginStatus", "guest");
-
-    alert("Continuing as Guest");
-
-    window.location.href = "index.html";
-}
-
 /* =========================================
    SHOW QR CODE
 ========================================= */
@@ -387,38 +353,90 @@ function applyCoupon() {
     localStorage.setItem("finalTotal", finalTotal);
 }
 /* =========================================
-   DISPLAY SAVED USER
+   LOGIN SYSTEM (saves login in the browser)
 ========================================= */
 
-function displayUser() {
+// Safe wrappers: localStorage can fail (private mode, blocked storage)
+function saveItem(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { console.error(e); }
+}
 
-    var user = localStorage.getItem("user");
-    var status = document.getElementById("user-status");
+function getItem(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+}
 
-    if (!status) {
+function removeItem(key) {
+    try { localStorage.removeItem(key); } catch (e) { console.error(e); }
+}
+
+/* ---------- LOGIN ---------- */
+function loginUser(event) {
+    event.preventDefault();
+
+    var emailField = document.getElementById("email");
+    var email = emailField ? emailField.value.trim() : "";
+
+    if (email === "") {
+        alert("Please enter your email.");
         return;
     }
 
-    if (user) {
-
-        status.innerText = "Welcome, " + user;
-
-    } else {
-
-        status.innerText = "You are not logged in.";
-
+    // Optional: only checked if your form has <input id="password">
+    var passwordField = document.getElementById("password");
+    if (passwordField && passwordField.value.length < 4) {
+        alert("Password must be at least 4 characters.");
+        return;
     }
-}
-/* =========================================
-   LOGOUT
-========================================= */
 
-function logoutUser() {
-
-    localStorage.removeItem("user");
-    localStorage.removeItem("loginStatus");
-
-    alert("You have been logged out.");
+    saveItem("user", email);
+    saveItem("loginStatus", "loggedIn");
 
     window.location.href = "index.html";
 }
+
+/* ---------- GUEST LOGIN ---------- */
+function guestLogin() {
+    saveItem("user", "Guest");
+    saveItem("loginStatus", "guest");
+
+    window.location.href = "index.html";
+}
+
+/* ---------- CHECK LOGIN STATE ---------- */
+function isLoggedIn() {
+    var status = getItem("loginStatus");
+    return status === "loggedIn" || status === "guest";
+}
+
+/* ---------- DISPLAY SAVED USER ---------- */
+function displayUser() {
+    var user = getItem("user");
+    var statusBox = document.getElementById("user-status");
+
+    if (!statusBox) {
+        return;
+    }
+
+    if (isLoggedIn() && user) {
+        statusBox.innerText = "Welcome, " + user;
+    } else {
+        statusBox.innerText = "You are not logged in.";
+    }
+
+    // Optional: show/hide elements if you add these ids to your HTML
+    var logoutBtn = document.getElementById("logout-btn");
+    var loginLink = document.getElementById("login-link");
+    if (logoutBtn) logoutBtn.style.display = isLoggedIn() ? "inline-block" : "none";
+    if (loginLink) loginLink.style.display = isLoggedIn() ? "none" : "inline-block";
+}
+
+/* ---------- LOGOUT ---------- */
+function logoutUser() {
+    removeItem("user");
+    removeItem("loginStatus");
+
+    window.location.href = "index.html";
+}
+
+/* ---------- RUN ON EVERY PAGE LOAD ---------- */
+window.addEventListener("DOMContentLoaded", displayUser);
