@@ -40,28 +40,26 @@
 
     </nav>
 
+<!-- LOGIN -->
+<section class="login-page">
 
-    <!-- LOGIN -->
-
-   <section class="login-page">
-
-    <div class="login-box">
+    <form class="login-box" onsubmit="loginUser(event)">
 
         <h1>Welcome Back</h1>
 
         <p>Login to continue to Thread & Stitch</p>
 
         <div class="input-group">
-            <label>Email Address</label>
-            <input type="email" placeholder="Enter your email">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="Enter your email" required>
         </div>
 
         <div class="input-group">
-            <label>Password</label>
-            <input type="password" placeholder="Enter your password">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter your password" required>
         </div>
 
-        <button class="login-button">
+        <button type="submit" class="login-button">
             Login
         </button>
 
@@ -69,7 +67,7 @@
             OR
         </div>
 
-        <button class="guest-button">
+        <button type="button" class="guest-button" onclick="guestLogin()">
             Continue as Guest
         </button>
 
@@ -77,13 +75,9 @@
             Your details are kept secure.
         </div>
 
-    </div>
+    </form>
 
 </section>
-
-
-    <script src="js/script.js"></script>
-
 </body>
 
 </html>
